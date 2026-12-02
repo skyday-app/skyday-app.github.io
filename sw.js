@@ -1,4 +1,4 @@
-const CACHE = "weather-pwa-v11";
+const CACHE = "weather-pwa-v12";
 const ASSETS = [
     "./",
     "./index.html",
@@ -6,7 +6,7 @@ const ASSETS = [
     "./moon.js?v=9",
     "./app.js?v=13",
     "./manifest.json",
-    "./icon.svg"
+    "./icons/icon.svg"
 ];
 
 self.addEventListener("install", (event) => {
