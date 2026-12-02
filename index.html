@@ -1,0 +1,157 @@
+<!DOCTYPE html>
+<html lang="en">
+
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Weather App</title>
+    <link rel="icon" type="image/svg+xml" href="icon.svg?v=4">
+    <link rel="icon" type="image/png" sizes="192x192" href="icon-192.png?v=4">
+    <link rel="apple-touch-icon" href="apple-touch-icon.png?v=4">
+    <link rel="manifest" href="manifest.json?v=9">
+    <meta name="theme-color" content="#070b22">
+    <link rel="stylesheet" href="style.css?v=13">
+</head>
+
+<body>
+    <!-- Background: sky, stars, moon/sun and clouds (all CSS + SVG, no images) -->
+    <div class="sky">
+        <div class="stars"></div>
+        <div class="moon"></div>
+        <div class="sun"></div>
+        <div class="rain-layer"></div>
+        <div class="clouds"><div class="cloud-layer l1"></div></div>
+        <div class="clouds"><div class="cloud-layer l2"></div></div>
+    </div>
+
+    <!-- Hidden SVG filter that turns noise into soft cloud shapes -->
+    <svg width="0" height="0" style="position:absolute">
+        <filter id="cloudFilter" x="0" y="0" width="100%" height="100%">
+            <feTurbulence type="fractalNoise" baseFrequency="0.006 0.014" numOctaves="5" seed="8" result="noise" />
+            <feColorMatrix in="noise" type="matrix"
+                values="0 0 0 0 1
+                        0 0 0 0 1
+                        0 0 0 0 1
+                        0 0 0 2.6 -1.05" />
+        </filter>
+    </svg>
+
+    <main class="app">
+        <header class="top">
+            <h1 id="place">Weather</h1>
+            <div class="search-row">
+                <input id="city" list="cities" placeholder="City name" autocomplete="off">
+                <datalist id="cities"></datalist>
+                <button id="search">Search</button>
+                <button id="locate" title="My location">📍</button>
+                <button id="save-city" title="Save this city">⭐</button>
+            </div>
+        </header>
+
+        <div class="opts">
+            <button id="opt-lang"></button>
+            <button id="opt-temp"></button>
+            <button id="opt-speed"></button>
+        </div>
+
+        <div id="saved" class="saved"></div>
+
+        <section id="result" class="hero"></section>
+
+        <section id="alerts" hidden></section>
+
+        <section id="wear" class="glass wear" dir="rtl" hidden></section>
+
+        <section id="aqi" class="glass" hidden></section>
+
+        <section class="glass">
+            <div id="hourly" class="hourly"></div>
+        </section>
+
+        <section class="glass">
+            <h3 id="forecast-title">Multi-day forecast</h3>
+            <div id="forecast"></div>
+        </section>
+
+        <!-- 3 x 2 grid: filled in by showTiles() in app.js -->
+        <section id="tiles" class="tiles"></section>
+
+        <section id="sun-card" class="glass sun-card"></section>
+
+        <section id="moon-card" class="glass moon-card"></section>
+    </main>
+
+    <div style="position:fixed;left:0;right:0;bottom:12px;text-align:center;z-index:50;pointer-events:none">
+        <button id="notify-btn" hidden style="pointer-events:auto;padding:10px 18px;border:0;border-radius:999px;background:#0b6bd6;color:#fff;font-size:15px;cursor:pointer">🔔 فعّل الإشعارات</button>
+        <div id="notify-msg" style="color:#fff;font-size:13px;margin-top:6px;text-shadow:0 1px 3px #000"></div>
+    </div>
+
+    <script src="moon.js?v=9"></script>
+    <script src="app.js?v=13"></script>
+    <script src="https://cdn.onesignal.com/sdks/web/v16/OneSignalSDK.page.js" defer></script>
+    <script>
+        window.OneSignalDeferred = window.OneSignalDeferred || [];
+        // The app can live at the site root or under a sub-folder: use the folder this page is in.
+        window.APP_BASE = location.pathname.replace(/[^\/]*$/, "");
+        if ("serviceWorker" in navigator) {
+            const origRegister = navigator.serviceWorker.register.bind(navigator.serviceWorker);
+            navigator.serviceWorker.register = function (url, opts) {
+                try {
+                    const u = new URL(String(url), location.href);
+                    if (/OneSignalSDK(Updater)?Worker\.js$/.test(u.pathname) && u.pathname.indexOf(window.APP_BASE) !== 0) {
+                        const fixed = window.APP_BASE + u.pathname.split("/").pop() + u.search;
+                        return origRegister(fixed, Object.assign({}, opts || {}, { scope: window.APP_BASE }));
+                    }
+                } catch (e) {}
+                return origRegister(url, opts);
+            };
+        }
+        // Make sure the OneSignal worker (which imports sw.js) owns the scope; drop the old plain sw.js worker
+        window.swReady = (async function () {
+            if (!("serviceWorker" in navigator)) return;
+            try {
+                const regs = await navigator.serviceWorker.getRegistrations();
+                for (const r of regs) {
+                    const w = r.active || r.waiting || r.installing;
+                    if (w && /\/sw\.js$/.test(w.scriptURL)) await r.unregister();
+                }
+                await navigator.serviceWorker.register("OneSignalSDKWorker.js", { scope: "./" });
+            } catch (e) {}
+        })();
+
+        function updateNotifyBtn(OneSignal) {
+            const btn = document.getElementById("notify-btn");
+            const msg = document.getElementById("notify-msg");
+            if (!btn) return;
+            const on = OneSignal.User.PushSubscription.optedIn;
+            btn.hidden = !!on || !("Notification" in window);
+            msg.textContent = (!on && Notification.permission === "denied")
+                ? "الإشعارات متبلّكة من إعدادات المتصفح، فعّلها من قفل الموقع" : "";
+        }
+
+        OneSignalDeferred.push(async function (OneSignal) {
+            await window.swReady;
+            await OneSignal.init({
+                appId: "4d209ccc-9eb6-4528-9966-ec4ca31fe816",
+                serviceWorkerPath: window.APP_BASE + "OneSignalSDKWorker.js",
+                serviceWorkerParam: { scope: window.APP_BASE },
+            });
+            window.applyPushTags();
+            updateNotifyBtn(OneSignal);
+            OneSignal.User.PushSubscription.addEventListener("change", function () {
+                window.applyPushTags();
+                updateNotifyBtn(OneSignal);
+            });
+            document.getElementById("notify-btn").addEventListener("click", async function () {
+                try {
+                    await OneSignal.Notifications.requestPermission();
+                    await OneSignal.User.PushSubscription.optIn();
+                } catch (e) {}
+                window.applyPushTags();
+                updateNotifyBtn(OneSignal);
+            });
+        });
+    </script>
+</body>
+
+</html>
