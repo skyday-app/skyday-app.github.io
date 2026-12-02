@@ -1,0 +1,26 @@
+name: Build icons
+on:
+  push:
+    branches: [main]
+  workflow_dispatch:
+permissions:
+  contents: write
+jobs:
+  icons:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - name: Decode icons
+        run: |
+          if [ -d icons-b64 ]; then
+            for f in $(find icons-b64 -name '*.b64'); do
+              n=$(basename "$f" .b64)
+              base64 -d "$f" > "$n"
+            done
+            git rm -rq icons-b64
+            git config user.name "github-actions[bot]"
+            git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
+            git add -A
+            git commit -m "Add app icons"
+            git push
+          fi
