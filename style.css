@@ -1,0 +1,574 @@
+/* ---------- Basics ---------- */
+* {
+    box-sizing: border-box;
+}
+
+body {
+    font-family: "Segoe UI", Roboto, Arial, sans-serif;
+    margin: 0;
+    min-height: 100vh;
+    color: #fff;
+    background: #070b22;
+}
+
+/* ---------- Sky background (fixed behind everything) ---------- */
+.sky {
+    position: fixed;
+    inset: 0;
+    z-index: -1;
+    overflow: hidden;
+    /* day sky */
+    background: linear-gradient(180deg, #2f80ed 0%, #56a8f5 45%, #9fd0fa 100%);
+    transition: background 1s;
+}
+
+body.night .sky {
+    background: linear-gradient(180deg, #050816 0%, #0a1233 45%, #1b2a5c 100%);
+}
+
+/* Stars: tiny dots, only visible at night */
+.stars {
+    position: absolute;
+    inset: 0;
+    opacity: 0;
+    transition: opacity 1s;
+    background-image:
+        radial-gradient(1.5px 1.5px at 8% 12%, #fff, transparent),
+        radial-gradient(1px 1px at 18% 30%, #fff, transparent),
+        radial-gradient(2px 2px at 27% 8%, #fff, transparent),
+        radial-gradient(1px 1px at 36% 22%, #fff, transparent),
+        radial-gradient(1.5px 1.5px at 47% 6%, #fff, transparent),
+        radial-gradient(1px 1px at 55% 28%, #fff, transparent),
+        radial-gradient(2px 2px at 64% 14%, #fff, transparent),
+        radial-gradient(1px 1px at 73% 35%, #fff, transparent),
+        radial-gradient(1.5px 1.5px at 82% 9%, #fff, transparent),
+        radial-gradient(1px 1px at 91% 24%, #fff, transparent),
+        radial-gradient(1px 1px at 12% 48%, #fff, transparent),
+        radial-gradient(1.5px 1.5px at 40% 44%, #fff, transparent),
+        radial-gradient(1px 1px at 68% 52%, #fff, transparent),
+        radial-gradient(1.5px 1.5px at 95% 46%, #fff, transparent),
+        radial-gradient(1px 1px at 5% 70%, #fff, transparent),
+        radial-gradient(1px 1px at 88% 66%, #fff, transparent);
+    animation: twinkle 4s ease-in-out infinite;
+}
+
+body.night .stars {
+    opacity: 0.9;
+}
+
+@keyframes twinkle {
+
+    0%,
+    100% {
+        filter: brightness(1);
+    }
+
+    50% {
+        filter: brightness(0.5);
+    }
+}
+
+/* Moon: a lit sphere (gradient) with darker "seas" on top */
+.moon {
+    position: absolute;
+    top: 230px;
+    left: 16px;
+    width: 64px;
+    height: 64px;
+    border-radius: 50%;
+    opacity: 0;
+    transition: opacity 1s;
+    background:
+        radial-gradient(circle at 36% 30%, rgba(160, 165, 180, 0.55) 0 9%, transparent 10%),
+        radial-gradient(circle at 62% 42%, rgba(150, 155, 172, 0.5) 0 13%, transparent 14%),
+        radial-gradient(circle at 44% 66%, rgba(165, 170, 185, 0.5) 0 11%, transparent 12%),
+        radial-gradient(circle at 70% 72%, rgba(170, 172, 188, 0.45) 0 6%, transparent 7%),
+        radial-gradient(circle at 28% 55%, rgba(175, 178, 192, 0.4) 0 7%, transparent 8%),
+        radial-gradient(circle at 35% 30%, #fffef8 0%, #e9e8ee 45%, #b9bccb 100%);
+    box-shadow:
+        0 0 30px 6px rgba(220, 230, 255, 0.35),
+        0 0 90px 30px rgba(150, 175, 255, 0.18);
+}
+
+body.night .moon {
+    opacity: 1;
+}
+
+/* Sun: only in the daytime */
+.sun {
+    position: absolute;
+    top: 230px;
+    left: 16px;
+    width: 64px;
+    height: 64px;
+    border-radius: 50%;
+    background: radial-gradient(circle, #fffbe0 0%, #ffe066 55%, #ffc83b 100%);
+    box-shadow: 0 0 50px 20px rgba(255, 226, 100, 0.65), 0 0 120px 50px rgba(255, 220, 120, 0.3);
+    transition: opacity 1s;
+}
+
+body.night .sun {
+    opacity: 0;
+}
+
+/* Clouds: wide noise images (made by the SVG filter) that drift slowly */
+.clouds {
+    position: absolute;
+    inset: 0;
+    overflow: hidden;
+    /* fade the clouds out toward the bottom so there is no hard edge */
+    -webkit-mask-image: linear-gradient(180deg, #000 0%, #000 45%, transparent 100%);
+    mask-image: linear-gradient(180deg, #000 0%, #000 45%, transparent 100%);
+}
+
+.cloud-layer {
+    position: absolute;
+    top: 0;
+    left: 0;
+    width: 200%;
+    height: 60%;
+    filter: url(#cloudFilter);
+    /* the filter needs something to draw on: a plain box is enough */
+    background: #fff;
+    opacity: 0.7;
+    animation: drift 120s linear infinite;
+}
+
+.cloud-layer.l2 {
+    top: 8%;
+    height: 50%;
+    opacity: 0.5;
+    transform: scaleX(-1);
+    animation-duration: 190s;
+}
+
+body.night .cloud-layer {
+    opacity: 0.38;
+    /* tint clouds blue-grey at night */
+    background: #b9c3ff;
+}
+
+body.night .cloud-layer.l2 {
+    opacity: 0.22;
+}
+
+@keyframes drift {
+    from {
+        translate: 0 0;
+    }
+
+    to {
+        translate: -50% 0;
+    }
+}
+
+/* ---------- Page layout ---------- */
+.app {
+    max-width: 480px;
+    margin: 0 auto;
+    padding: 20px 16px 40px;
+}
+
+.top h1 {
+    margin: 0 0 12px;
+    font-size: 30px;
+    font-weight: 600;
+    text-shadow: 0 2px 10px rgba(0, 0, 0, 0.35);
+}
+
+.search-row {
+    display: flex;
+    gap: 8px;
+}
+
+input,
+button {
+    padding: 11px 14px;
+    border: none;
+    border-radius: 14px;
+    font-size: 16px;
+    color: #fff;
+}
+
+input {
+    flex: 1;
+    min-width: 0;
+    background: rgba(10, 18, 50, 0.45);
+    border: 1px solid rgba(255, 255, 255, 0.18);
+    backdrop-filter: blur(12px);
+    -webkit-backdrop-filter: blur(12px);
+}
+
+input::placeholder {
+    color: rgba(255, 255, 255, 0.6);
+}
+
+button {
+    background: rgba(10, 18, 50, 0.45);
+    border: 1px solid rgba(255, 255, 255, 0.18);
+    backdrop-filter: blur(12px);
+    -webkit-backdrop-filter: blur(12px);
+    cursor: pointer;
+    transition: transform 0.15s, background 0.15s;
+}
+
+button:hover {
+    background: rgba(40, 60, 130, 0.55);
+}
+
+button:active {
+    transform: scale(0.94);
+}
+
+/* ---------- Big temperature ---------- */
+.hero {
+    text-align: center;
+    padding: 90px 0 40px;
+    min-height: 330px;
+    text-shadow: 0 2px 14px rgba(0, 0, 0, 0.35);
+}
+
+.temp {
+    font-size: 150px;
+    font-weight: 300;
+    line-height: 1;
+    letter-spacing: -4px;
+    padding-left: 24px;
+    /* balances the degree sign so the number looks centered */
+}
+
+.temp sup {
+    font-size: 0.4em;
+    font-weight: 300;
+    vertical-align: top;
+    position: relative;
+    top: 0.18em;
+}
+
+.desc {
+    font-size: 18px;
+    margin-top: 18px;
+}
+
+/* ---------- Dark glass cards ---------- */
+.glass {
+    background: rgba(8, 14, 45, 0.55);
+    backdrop-filter: blur(16px);
+    -webkit-backdrop-filter: blur(16px);
+    border: 1px solid rgba(255, 255, 255, 0.1);
+    border-radius: 22px;
+    padding: 16px 18px;
+    margin-bottom: 14px;
+    box-shadow: 0 8px 28px rgba(0, 0, 0, 0.25);
+}
+
+body:not(.night) .glass {
+    background: rgba(20, 60, 140, 0.4);
+}
+
+.glass h3 {
+    margin: 0 0 6px;
+    font-size: 16px;
+    font-weight: 400;
+    color: rgba(255, 255, 255, 0.7);
+}
+
+/* Air quality card */
+.aqi-row {
+    display: flex;
+    align-items: center;
+    gap: 14px;
+}
+
+.aqi-text {
+    flex: 1;
+    font-size: 14px;
+    line-height: 1.45;
+}
+
+.aqi-text b {
+    display: block;
+    font-size: 20px;
+    margin-bottom: 4px;
+}
+
+.aqi-ring {
+    --pct: 10;
+    --color: #3ecf5a;
+    width: 66px;
+    height: 66px;
+    border-radius: 50%;
+    display: grid;
+    place-items: center;
+    font-size: 22px;
+    font-weight: 600;
+    background:
+        radial-gradient(circle, rgba(8, 14, 45, 0.9) 0 62%, transparent 63%),
+        conic-gradient(var(--color) calc(var(--pct) * 1%), rgba(255, 255, 255, 0.15) 0);
+}
+
+/* Hourly strip: scrolls sideways */
+.hourly {
+    display: flex;
+    gap: 6px;
+    overflow-x: auto;
+    padding-bottom: 4px;
+    scrollbar-width: none;
+}
+
+.hourly::-webkit-scrollbar {
+    display: none;
+}
+
+.hour {
+    flex: 0 0 64px;
+    text-align: center;
+    font-size: 15px;
+}
+
+.hour .t {
+    font-size: 14px;
+    margin-bottom: 8px;
+}
+
+.hour .ic {
+    font-size: 26px;
+    margin-bottom: 8px;
+}
+
+.hour .deg {
+    font-size: 18px;
+    font-weight: 600;
+}
+
+/* Multi-day rows */
+#forecast .day {
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+    padding: 11px 0;
+    border-top: 1px solid rgba(255, 255, 255, 0.1);
+}
+
+#forecast .day:first-child {
+    border-top: none;
+}
+
+#forecast .day span:first-child {
+    flex: 1.2;
+}
+
+#forecast .day .small {
+    display: block;
+    font-size: 12px;
+    color: rgba(255, 255, 255, 0.6);
+}
+
+#forecast .day .ic {
+    flex: 0.6;
+    text-align: center;
+    font-size: 24px;
+}
+
+#forecast .day .range {
+    flex: 1;
+    text-align: right;
+    font-size: 18px;
+}
+
+#forecast .day .range i {
+    font-style: normal;
+    color: rgba(255, 255, 255, 0.6);
+}
+
+/* ---------- Detail tiles: 3 per row ---------- */
+.tiles {
+    display: grid;
+    grid-template-columns: repeat(3, 1fr);
+    gap: 10px;
+    margin-bottom: 14px;
+}
+
+.tile.glass {
+    margin-bottom: 0;
+    padding: 14px 12px;
+    border-radius: 20px;
+}
+
+.tile-icon {
+    font-size: 22px;
+    margin-bottom: 10px;
+}
+
+.tile-label {
+    font-size: 13px;
+    color: rgba(255, 255, 255, 0.7);
+    margin-bottom: 4px;
+}
+
+.tile-value {
+    font-size: 26px;
+    font-weight: 500;
+}
+
+.tile-value small {
+    font-size: 13px;
+    font-weight: 400;
+}
+
+.tile-extra {
+    display: block;
+    font-size: 12px;
+    font-weight: 400;
+    color: rgba(255, 255, 255, 0.85);
+    margin-top: 2px;
+}
+
+/* ---------- Sunrise / sunset card ---------- */
+.sun-labels,
+.sun-times {
+    display: flex;
+    justify-content: space-between;
+}
+
+.sun-labels {
+    font-size: 14px;
+    color: rgba(255, 255, 255, 0.7);
+    line-height: 1.5;
+}
+
+.sun-labels svg {
+    display: block;
+    margin-bottom: 2px;
+}
+
+.sun-labels span:last-child svg {
+    margin-left: auto;
+}
+
+.sun-labels span:last-child {
+    text-align: right;
+}
+
+.sun-times {
+    font-size: 26px;
+    font-weight: 500;
+}
+
+.sun-track {
+    position: relative;
+    height: 6px;
+    margin: 14px 0 18px;
+    border-radius: 3px;
+    background: rgba(255, 255, 255, 0.2);
+}
+
+.sun-fill {
+    height: 100%;
+    border-radius: 3px;
+    background: rgba(255, 255, 255, 0.45);
+}
+
+.sun-marker {
+    position: absolute;
+    top: 50%;
+    width: 24px;
+    height: 24px;
+    border-radius: 50%;
+    transform: translate(-50%, -50%);
+}
+
+/* the sun: a yellow glowing dot */
+.sun-dot {
+    background: #ffd84a;
+    box-shadow: 0 0 14px 5px rgba(255, 216, 74, 0.7);
+}
+
+/* the moon: a pale dot with a dark bite taken out of it (a crescent) */
+.moon-dot {
+    background: #f1f1f7;
+    box-shadow: inset -7px 3px 0 0 #2a3470, 0 0 12px 3px rgba(200, 215, 255, 0.5);
+}
+
+/* ---------- Moon card ---------- */
+.moon-card {
+    display: flex;
+    align-items: center;
+    gap: 16px;
+}
+
+.moon-info {
+    flex: 1;
+}
+
+.moon-name {
+    font-size: 15px;
+    color: rgba(255, 255, 255, 0.7);
+    margin-bottom: 16px;
+}
+
+.moon-line {
+    display: flex;
+    justify-content: space-between;
+    padding: 8px 0;
+    border-top: 1px solid rgba(255, 255, 255, 0.12);
+    font-size: 17px;
+}
+
+.moon-line b {
+    font-weight: 500;
+}
+
+.moon-pic {
+    width: 96px;
+    height: 96px;
+    flex: none;
+    border-radius: 50%;
+    box-shadow: 0 0 24px rgba(160, 180, 255, 0.25);
+}
+
+/* ---------- Saved cities, alerts, what to wear ---------- */
+#save-city { padding-left: 12px; padding-right: 12px; }
+.saved { display: flex; flex-wrap: wrap; gap: 8px; margin: 0 0 10px; }
+.saved:empty { display: none; }
+.chip { display: inline-flex; align-items: center; border-radius: 999px; background: rgba(255,255,255,0.16); overflow: hidden; }
+.chip.on { background: rgba(11,107,214,0.75); }
+.chip button { background: transparent; border: 0; color: inherit; padding: 6px 10px; font-size: 14px; box-shadow: none; border-radius: 0; }
+.chip .chip-x { padding: 6px 10px 6px 2px; opacity: 0.7; }
+#alerts { margin: 0 0 12px; }
+.alert-card { background: rgba(214,60,40,0.85); color: #fff; border-radius: 16px; padding: 12px 14px; margin-bottom: 8px; font-size: 15px; line-height: 1.5; }
+.wear { padding: 14px 16px; }
+.wear-main { font-size: 17px; margin-top: 6px; }
+.wear-extra { font-size: 14px; opacity: 0.9; margin-top: 4px; }
+
+/* ---------- Settings row ---------- */
+.opts { display: flex; gap: 8px; margin: 10px 0 12px; direction: ltr; }
+.opts button { flex: 1; min-width: 0; font-size: 14px; padding: 8px 4px; display: flex; justify-content: center; align-items: center; gap: 0; border-radius: 12px; }
+.opts button span { padding: 3px 9px; border-radius: 8px; opacity: 0.6; }
+.opts button span.on { background: rgba(255,255,255,0.9); color: #0a1233; opacity: 1; font-weight: 600; }
+
+/* readable text over clouds */
+.sky::after { content: ""; position: absolute; inset: 0; pointer-events: none;
+    background: linear-gradient(180deg, rgba(5,10,30,0.45) 0%, rgba(5,10,30,0.15) 35%, rgba(5,10,30,0) 60%); }
+.hero, .top h1 { text-shadow: 0 2px 12px rgba(0,0,0,0.45); }
+.hero .desc { text-shadow: 0 1px 8px rgba(0,0,0,0.6); }
+
+/* ---------- Sky that follows the real weather ---------- */
+.rain-layer { position: absolute; inset: 0; opacity: 0; transition: opacity 1s; pointer-events: none;
+    background-image: repeating-linear-gradient(100deg, rgba(255,255,255,0) 0 14px, rgba(255,255,255,0.35) 14px 15px, rgba(255,255,255,0) 15px 30px);
+    background-size: 120px 120px; animation: rainfall 0.5s linear infinite; }
+@keyframes rainfall { from { background-position: 0 0; } to { background-position: -24px 120px; } }
+body.wx-rain .rain-layer, body.wx-storm .rain-layer { opacity: 0.55; }
+body.wx-snow .rain-layer { opacity: 0.5; animation-duration: 3s; background-size: 40px 40px;
+    background-image: radial-gradient(circle, rgba(255,255,255,0.9) 1.5px, transparent 2px); }
+body.wx-cloudy:not(.night) .cloud-layer { opacity: 0.8; }
+body.wx-rain:not(.night) .cloud-layer, body.wx-storm:not(.night) .cloud-layer { opacity: 0.9; background: #8a94a6; }
+body.wx-fog:not(.night) .cloud-layer { opacity: 0.9; background: #cfd5dc; }
+body.wx-clear:not(.night) .cloud-layer { opacity: 0.25; }
+body.wx-cloudy:not(.night) .sky { background: linear-gradient(180deg, #5d7490 0%, #8497ad 50%, #b4c0cd 100%); }
+body.wx-rain:not(.night) .sky { background: linear-gradient(180deg, #3b4a5f 0%, #566a82 50%, #7d8ea3 100%); }
+body.wx-storm:not(.night) .sky { background: linear-gradient(180deg, #232b3a 0%, #3a465a 50%, #5a6678 100%); }
+body.wx-fog:not(.night) .sky { background: linear-gradient(180deg, #8f9ba8 0%, #b2bcc6 50%, #d0d7de 100%); }
+body.wx-snow:not(.night) .sky { background: linear-gradient(180deg, #7f94ad 0%, #a9b9cb 50%, #d3dde8 100%); }
+body.wx-rain.night .sky, body.wx-storm.night .sky { background: linear-gradient(180deg, #03050d 0%, #0a0f22 50%, #151d38 100%); }
+body.wx-cloudy .sun, body.wx-rain .sun, body.wx-storm .sun, body.wx-fog .sun, body.wx-snow .sun { opacity: 0.25; }
