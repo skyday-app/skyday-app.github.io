@@ -335,6 +335,11 @@ function showSun(d, nowText) {
   const now = toMs(nowText);
   const sunrise = toMs(d.sunrise[0]);
   const sunset = toMs(d.sunset[0]);
+  // Sky phase: the page colors follow the time of day (dawn, day, sunset pink, night)
+  const MIN = 60000;
+  document.body.classList.remove("phase-dawn", "phase-sunset");
+  if (now >= sunrise - 50 * MIN && now <= sunrise + 70 * MIN) document.body.classList.add("phase-dawn");
+  else if (now >= sunset - 70 * MIN && now <= sunset + 40 * MIN) document.body.classList.add("phase-sunset");
   // Always sunrise on the left, sunset on the right, like a phone widget.
   let pct, marker;
   if (now < sunrise) { pct = 0; marker = "moon-dot"; }
