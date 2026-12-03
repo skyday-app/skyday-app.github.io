@@ -615,3 +615,6 @@ body.wx-rain:not(.night):not(.phase-dawn):not(.phase-sunset) .glass { background
 body.wx-storm:not(.night):not(.phase-dawn):not(.phase-sunset) .glass { background: rgba(22, 28, 44, 0.6); }
 body.wx-fog:not(.night):not(.phase-dawn):not(.phase-sunset) .glass { background: rgba(105, 118, 132, 0.5); }
 body.wx-snow:not(.night):not(.phase-dawn):not(.phase-sunset) .glass { background: rgba(90, 112, 140, 0.5); }
+
+/* after sunset the line stays filled */
+.sun-track.done .sun-before { background: #fff; }
