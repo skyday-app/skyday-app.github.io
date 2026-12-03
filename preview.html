@@ -3,6 +3,7 @@
 
 <head>
 <meta name="robots" content="noindex, nofollow">
+<meta http-equiv="Cache-Control" content="no-cache, no-store, must-revalidate">
     <meta charset="UTF-8">
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
     <title>Skyday طقس مصر | Weather App</title>
@@ -26,7 +27,7 @@
     <link rel="apple-touch-icon" href="icons/apple-touch-icon.png?v=6">
     <link rel="manifest" href="manifest.json?v=9">
     <meta name="theme-color" content="#070b22">
-    <link rel="stylesheet" href="style-preview.css?v=1">
+    <script>document.write('<link rel="stylesheet" href="style-preview.css?t=' + Date.now() + '">');</script>
 </head>
 
 <body>
@@ -103,7 +104,7 @@
     </div>
 
     <script src="moon.js?v=9"></script>
-    <script src="app-preview.js?v=1"></script>
+    <script>document.write('<script src="app-preview.js?t=' + Date.now() + '"><\/script>');</script>
     <script src="https://cdn.onesignal.com/sdks/web/v16/OneSignalSDK.page.js" defer></script>
     <script>
         window.OneSignalDeferred = window.OneSignalDeferred || [];
