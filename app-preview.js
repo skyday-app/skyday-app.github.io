@@ -333,6 +333,11 @@ const SUN_MARKER = '<svg viewBox="0 0 28 28" width="28" height="28" fill="none" 
 
 const MOON_MARKER = '<svg viewBox="0 0 28 28" width="28" height="28"><path d="M18.5 4A10.5 10.5 0 1 0 24 19.5 8.6 8.6 0 0 1 18.5 4z" fill="#f4f1ff"/></svg>';
 
+// The marker (30px wide) stays fully inside the track: its center moves between 15px and (width - 15px).
+function markPos(p) { return "calc(15px + (100% - 30px) * " + (p / 100) + ")"; }
+function beforeW(p) { return "max(0px, calc((100% - 30px) * " + (p / 100) + " - 2px))"; }
+function afterW(p) { return "max(0px, calc((100% - 30px) * " + (1 - p / 100) + " - 2px))"; }
+
 function showSun(d, nowText) {
   const now = toMs(nowText);
   const sunrise = toMs(d.sunrise[0]);
@@ -350,21 +355,21 @@ function showSun(d, nowText) {
   const rtl = isAr();
   const side = rtl ? "right" : "left";
   const markerHtml = marker === "sun-dot"
-    ? '<div class="sun-marker sun-dot" style="' + side + ':' + pct + '%">' + SUN_MARKER + "</div>"
-    : '<div class="sun-marker moon-dot" style="' + side + ':' + pct + '%">' + MOON_MARKER + "</div>";
+    ? '<div class="sun-marker sun-dot" style="' + side + ':' + markPos(pct) + '">' + SUN_MARKER + "</div>"
+    : '<div class="sun-marker moon-dot" style="' + side + ':' + markPos(pct) + '">' + MOON_MARKER + "</div>";
   sunBox.style.direction = rtl ? "rtl" : "ltr";
   sunBox.innerHTML =
     '<div class="sun-labels"><span>' + ICONS.sunrise + "<br>" + tr("Sunrise") + "</span>" +
     "<span>" + ICONS.sunset + "<br>" + tr("Sunset") + "</span></div>" +
-    '<div class="sun-track' + (rtl ? " rtl" : "") + (now >= sunset ? " done" : "") + '"><div class="sun-before" style="width:calc(' + pct + '% - 20px)"></div>' +
-    '<div class="sun-after" style="width:calc(' + (100 - pct) + '% - 20px)"></div>' + markerHtml + "</div>" +
+    '<div class="sun-track' + (rtl ? " rtl" : "") + (now >= sunset ? " done" : "") + '"><div class="sun-before" style="width:' + beforeW(pct) + '"></div>' +
+    '<div class="sun-after" style="width:' + afterW(pct) + '"></div>' + markerHtml + "</div>" +
     '<div class="sun-times"><span>' + clockLabel(sunrise) + "</span><span>" + clockLabel(sunset) + "</span></div>";
   // Animate: line fills from the start to the current position in ~2 seconds, sun moves with it
   const bef = sunBox.querySelector(".sun-before"), aft = sunBox.querySelector(".sun-after"), mk = sunBox.querySelector(".sun-marker");
   const place = (p) => {
-    bef.style.width = "calc(" + p + "% - 20px)";
-    aft.style.width = "calc(" + (100 - p) + "% - 20px)";
-    mk.style[side] = p + "%";
+    bef.style.width = beforeW(p);
+    aft.style.width = afterW(p);
+    mk.style[side] = markPos(p);
   };
   if (window.matchMedia && matchMedia("(prefers-reduced-motion: reduce)").matches) return;
   place(0);
