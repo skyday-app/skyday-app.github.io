@@ -331,6 +331,8 @@ function clockLabel(ms) {
 
 const SUN_MARKER = '<svg viewBox="0 0 28 28" width="28" height="28" fill="none" stroke="#fff" stroke-width="2" stroke-linecap="round"><circle cx="14" cy="14" r="5.5" fill="#ffd84a" stroke="#ffd84a"/><path d="M14 2v3M14 23v3M2 14h3M23 14h3M5.5 5.5l2 2M20.5 20.5l2 2M22.5 5.5l-2 2M7.5 20.5l-2 2"/></svg>';
 
+const MOON_MARKER = '<svg viewBox="0 0 28 28" width="28" height="28"><path d="M18.5 4A10.5 10.5 0 1 0 24 19.5 8.6 8.6 0 0 1 18.5 4z" fill="#f4f1ff"/></svg>';
+
 function showSun(d, nowText) {
   const now = toMs(nowText);
   const sunrise = toMs(d.sunrise[0]);
@@ -342,14 +344,14 @@ function showSun(d, nowText) {
   else if (now >= sunset - 70 * MIN && now <= sunset + 40 * MIN) document.body.classList.add("phase-sunset");
   // Always sunrise on the left, sunset on the right, like a phone widget.
   let pct, marker;
-  if (now < sunrise) { pct = 0; marker = "sun-dot"; }
-  else if (now >= sunset) { pct = 100; marker = "sun-dot"; }
+  if (now < sunrise) { pct = 0; marker = "moon-dot"; }
+  else if (now >= sunset) { pct = 100; marker = "moon-dot"; }
   else { pct = ((now - sunrise) / (sunset - sunrise)) * 100; marker = "sun-dot"; }
   const rtl = isAr();
   const side = rtl ? "right" : "left";
   const markerHtml = marker === "sun-dot"
     ? '<div class="sun-marker sun-dot" style="' + side + ':' + pct + '%">' + SUN_MARKER + "</div>"
-    : '<div class="sun-marker moon-dot" style="' + side + ':' + pct + '%"></div>';
+    : '<div class="sun-marker moon-dot" style="' + side + ':' + pct + '%">' + MOON_MARKER + "</div>";
   sunBox.style.direction = rtl ? "rtl" : "ltr";
   sunBox.innerHTML =
     '<div class="sun-labels"><span>' + ICONS.sunrise + "<br>" + tr("Sunrise") + "</span>" +
