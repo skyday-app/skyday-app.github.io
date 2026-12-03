@@ -618,3 +618,7 @@ body.wx-snow:not(.night):not(.phase-dawn):not(.phase-sunset) .glass { background
 
 /* after sunset the line stays filled */
 .sun-track.done .sun-before { background: #fff; }
+
+/* moon marker: same size and glow as the sun marker */
+.sun-marker.moon-dot { width: 30px; height: 30px; border-radius: 0; background: none; box-shadow: none; }
+.sun-marker.moon-dot svg { display: block; width: 30px; height: 30px; filter: drop-shadow(0 0 6px rgba(215, 225, 255, 0.9)); }
