@@ -590,3 +590,28 @@ body.wx-fog:not(.night) .sky { background: linear-gradient(180deg, #8f9ba8 0%, #
 body.wx-snow:not(.night) .sky { background: linear-gradient(180deg, #7f94ad 0%, #a9b9cb 50%, #d3dde8 100%); }
 body.wx-rain.night .sky, body.wx-storm.night .sky { background: linear-gradient(180deg, #03050d 0%, #0a0f22 50%, #151d38 100%); }
 body.wx-cloudy .sun, body.wx-rain .sun, body.wx-storm .sun, body.wx-fog .sun, body.wx-snow .sun { opacity: 0.25; }
+
+/* ---------- Colors follow the time of day (preview) ---------- */
+body .sky, .glass, input, button { transition: background 1.2s ease; }
+
+body.phase-dawn .sky,
+body.phase-dawn.wx-clear .sky, body.phase-dawn.wx-cloudy .sky {
+    background: linear-gradient(180deg, #3b3f80 0%, #b8689a 45%, #ffb48a 100%);
+}
+body.phase-sunset .sky,
+body.phase-sunset.wx-clear .sky, body.phase-sunset.wx-cloudy .sky {
+    background: linear-gradient(180deg, #3a58b0 0%, #6f6bb8 38%, #a77fae 68%, #d89a8e 100%);
+}
+body.phase-sunset .stars { opacity: 0.2; }
+
+body.phase-dawn .glass { background: rgba(110, 70, 135, 0.5); }
+body.phase-sunset .glass { background: rgba(88, 70, 150, 0.5); }
+body.phase-dawn input, body.phase-dawn button { background: rgba(95, 60, 120, 0.5); }
+body.phase-sunset input, body.phase-sunset button { background: rgba(88, 70, 150, 0.5); }
+
+/* Weather tints the cards too */
+body.wx-cloudy:not(.night):not(.phase-dawn):not(.phase-sunset) .glass { background: rgba(60, 80, 108, 0.5); }
+body.wx-rain:not(.night):not(.phase-dawn):not(.phase-sunset) .glass { background: rgba(36, 50, 72, 0.55); }
+body.wx-storm:not(.night):not(.phase-dawn):not(.phase-sunset) .glass { background: rgba(22, 28, 44, 0.6); }
+body.wx-fog:not(.night):not(.phase-dawn):not(.phase-sunset) .glass { background: rgba(105, 118, 132, 0.5); }
+body.wx-snow:not(.night):not(.phase-dawn):not(.phase-sunset) .glass { background: rgba(90, 112, 140, 0.5); }
