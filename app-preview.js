@@ -342,8 +342,8 @@ function showSun(d, nowText) {
   else if (now >= sunset - 70 * MIN && now <= sunset + 40 * MIN) document.body.classList.add("phase-sunset");
   // Always sunrise on the left, sunset on the right, like a phone widget.
   let pct, marker;
-  if (now < sunrise) { pct = 0; marker = "moon-dot"; }
-  else if (now >= sunset) { pct = 100; marker = "moon-dot"; }
+  if (now < sunrise) { pct = 0; marker = "sun-dot"; }
+  else if (now >= sunset) { pct = 100; marker = "sun-dot"; }
   else { pct = ((now - sunrise) / (sunset - sunrise)) * 100; marker = "sun-dot"; }
   const rtl = isAr();
   const side = rtl ? "right" : "left";
@@ -354,7 +354,7 @@ function showSun(d, nowText) {
   sunBox.innerHTML =
     '<div class="sun-labels"><span>' + ICONS.sunrise + "<br>" + tr("Sunrise") + "</span>" +
     "<span>" + ICONS.sunset + "<br>" + tr("Sunset") + "</span></div>" +
-    '<div class="sun-track' + (rtl ? " rtl" : "") + '"><div class="sun-before" style="width:calc(' + pct + '% - 20px)"></div>' +
+    '<div class="sun-track' + (rtl ? " rtl" : "") + (now >= sunset ? " done" : "") + '"><div class="sun-before" style="width:calc(' + pct + '% - 20px)"></div>' +
     '<div class="sun-after" style="width:calc(' + (100 - pct) + '% - 20px)"></div>' + markerHtml + "</div>" +
     '<div class="sun-times"><span>' + clockLabel(sunrise) + "</span><span>" + clockLabel(sunset) + "</span></div>";
   // Animate: line fills from the start to the current position in ~2 seconds, sun moves with it
