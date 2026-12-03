@@ -8,18 +8,22 @@
 <meta name="theme-color" content="#070b22">
 <style>
 *{box-sizing:border-box}
-body{margin:0;min-height:100vh;display:flex;align-items:center;justify-content:center;padding:20px;font-family:system-ui,-apple-system,"Segoe UI",Tahoma,sans-serif;color:#fff;background:linear-gradient(180deg,#070b22,#14245c 70%,#2a3f86)}
-.card{width:100%;max-width:420px;padding:28px 22px;border-radius:22px;background:rgba(255,255,255,.1);border:1px solid rgba(255,255,255,.18);backdrop-filter:blur(12px);text-align:center}
-h1{font-size:22px;margin:0 0 6px}
-p{margin:0 0 18px;opacity:.85;font-size:15px}
+html,body{height:100%}
+body{margin:0;font-family:system-ui,-apple-system,"Segoe UI",Tahoma,sans-serif;color:#fff;background:#070b22;overflow:hidden}
+#site{position:fixed;inset:0;width:100%;height:100%;border:0;pointer-events:none}
+#shade{position:fixed;inset:0;background:rgba(5,8,25,.35)}
+#wrap{position:fixed;inset:0;display:flex;align-items:center;justify-content:center;padding:18px}
+.card{width:100%;max-width:340px;padding:18px 16px 16px;border-radius:20px;background:rgba(14,22,60,.62);border:1px solid rgba(255,255,255,.22);backdrop-filter:blur(10px);-webkit-backdrop-filter:blur(10px);box-shadow:0 10px 40px rgba(0,0,0,.4);text-align:center}
+h1{font-size:19px;margin:0 0 4px}
+p{margin:0 0 10px;opacity:.85;font-size:14px}
 .stars{display:flex;justify-content:center;gap:6px;direction:ltr;margin-bottom:8px}
-.stars button{background:none;border:0;font-size:44px;line-height:1;cursor:pointer;color:rgba(255,255,255,.35);padding:2px;transition:transform .1s}
+.stars button{background:none;border:0;font-size:36px;line-height:1;cursor:pointer;color:rgba(255,255,255,.35);padding:2px;transition:transform .1s}
 .stars button.on{color:#ffc933}
 .stars button:active{transform:scale(1.2)}
-#label{min-height:22px;margin-bottom:14px;font-size:15px;color:#ffd96b}
-textarea{width:100%;min-height:90px;border-radius:12px;border:1px solid rgba(255,255,255,.25);background:rgba(0,0,0,.25);color:#fff;padding:10px;font:inherit;resize:vertical}
+#label{min-height:22px;margin-bottom:8px;font-size:14px;color:#ffd96b}
+textarea{width:100%;min-height:60px;border-radius:12px;border:1px solid rgba(255,255,255,.25);background:rgba(0,0,0,.25);color:#fff;padding:10px;font:inherit;resize:vertical}
 textarea::placeholder{color:rgba(255,255,255,.55)}
-#send{margin-top:14px;width:100%;padding:13px;border:0;border-radius:999px;background:#0b6bd6;color:#fff;font-size:17px;cursor:pointer}
+#send{margin-top:14px;width:100%;padding:11px;border:0;border-radius:999px;background:#0b6bd6;color:#fff;font-size:17px;cursor:pointer}
 #send:disabled{opacity:.45;cursor:default}
 #msg{margin-top:12px;font-size:14px;min-height:18px}
 .err{color:#ff9a9a}
@@ -27,7 +31,9 @@ a{color:#9cc8ff}
 </style>
 </head>
 <body>
-<div class="card" id="card">
+<iframe id="site" src="./" tabindex="-1" aria-hidden="true"></iframe>
+<div id="shade"></div>
+<div id="wrap"><div class="card" id="card">
   <h1>مبسوط بتطبيق الطقس؟</h1>
   <p>اختار عدد النجوم، وتقدر تكتب رأيك لو حابب.</p>
   <div class="stars" id="stars" role="radiogroup" aria-label="التقييم"></div>
@@ -35,7 +41,7 @@ a{color:#9cc8ff}
   <textarea id="comment" maxlength="1000" placeholder="رأيك أو اقتراحك (اختياري)"></textarea>
   <button id="send" disabled>إرسال التقييم</button>
   <div id="msg"></div>
-</div>
+</div></div>
 <script>
 // Public by design: this key only lets people send a message TO the owner. It cannot read anything.
 var ENDPOINT = "https://api.web3forms.com/submit";
@@ -77,7 +83,8 @@ sendBtn.onclick = function () {
   }).then(function (r) { return r.json(); }).then(function (d) {
     if (!d.success) throw new Error(d.message || "fail");
     document.getElementById("card").innerHTML =
-      '<h1>شكرا ليك! 💙</h1><p>تقييمك (' + rating + ' من 5) وصلنا.</p><p><a href="./">الرجوع للتطبيق</a></p>';
+      '<h1>شكرا ليك! 💙</h1><p>تقييمك (' + rating + ' من 5) وصلنا.</p>';
+    setTimeout(function () { location.replace("./"); }, 1200);
   }).catch(function () {
     msg.className = "err"; msg.textContent = "حصلت مشكلة في الإرسال، جرّب تاني.";
     sendBtn.disabled = false;
